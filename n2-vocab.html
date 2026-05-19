@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e8f5e9">
+<title>N2 单词</title>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk4yIOiDj+WNjeihjSIsCiAgInNob3J0X25hbWUiOiAiTjLljZUuuryIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2U4ZjVlOSIsCiAgInRoZW1lX2NvbG9yIjogIiM0Y2FmNTAiLAogICJpY29ucyI6IFt7CiAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjx0ZXh0IHk9Jy43ZW0nIGZvbnQtc2l6ZT0nOTAnPuOAjDwvdGV4dD48L3N2Zz4iLAogICAgInNpemVzIjogIjE5MngxOTIiLAogICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICB9XQp9">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#e8f5e9;--surface:#ffffff;--border:#c8e6c9;--text:#2e3a2e;
+  --text-dim:#6b8a6b;--accent:#4caf50;--accent-dark:#388e3c;
+  --accent-light:#a5d6a7;--wrong:#ef9a9a;--wrong-text:#c62828;
+  --correct:#a5d6a7;--correct-text:#2e7d32;--option-bg:#f1f8f1;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --sentence-bg:#fff9e6;--sentence-border:#ffe082;
+  --topbar-bg:rgba(255,255,255,.85);--radius:16px;--radius-sm:12px;
+}
+body.night{
+  --bg:#1a2320;--surface:#222d28;--border:#2d3d34;--text:#c4d4c8;
+  --text-dim:#5c7a62;--accent:#66bb6a;--accent-dark:#4caf50;
+  --accent-light:#2e5a33;--wrong:#5c2a2a;--wrong-text:#ef9a9a;
+  --correct:#1b4a1f;--correct-text:#81c784;--option-bg:#263328;
+  --shadow:0 1px 3px rgba(0,0,0,.3);
+  --sentence-bg:#2d2818;--sentence-border:#5c4a1a;
+  --topbar-bg:rgba(34,45,40,.9);
+}
+body.evening{
+  --bg:#f0efe0;--surface:#fffef7;--border:#d9d0b5;--text:#3d3528;
+  --text-dim:#8a7b60;--accent:#8d9b3e;--accent-dark:#6d7a2e;
+  --accent-light:#cdd89e;--wrong:#e8c9c9;--wrong-text:#a03030;
+  --correct:#c5d89e;--correct-text:#5a6a20;--option-bg:#f7f5ea;
+  --sentence-bg:#faf6e8;--sentence-border:#e0d5a0;
+  --topbar-bg:rgba(255,254,247,.85);
+}
+body.morning{
+  --bg:#e8f0e3;--surface:#fcfffb;--border:#c8dbbe;--text:#2a3528;
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  transition:background .8s,color .8s;user-select:none;-webkit-user-select:none;overflow-x:hidden;}
+body *{transition:background .8s,border-color .8s,color .3s;}
+
+.topbar{position:sticky;top:0;z-index:10;background:var(--topbar-bg);backdrop-filter:blur(12px);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.topbar .greeting{font-size:13px;color:var(--text-dim);}
+.topbar .greeting b{color:var(--text);font-size:15px;}
+.topbar .stats{display:flex;gap:14px;font-size:11px;color:var(--text-dim);}
+.topbar .stats span{text-align:center;}
+.topbar .stats .val{font-size:18px;font-weight:700;color:var(--accent);display:block;line-height:1.2;}
+
+.main{flex:1;display:flex;flex-direction:column;padding:20px 16px 24px;max-width:500px;width:100%;margin:0 auto;gap:16px;}
+
+.type-badge{text-align:center;}
+.type-badge span{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  background:var(--accent-light);color:var(--accent-dark);letter-spacing:1px;}
+
+.word-card{background:var(--surface);border-radius:var(--radius);padding:28px 20px 24px;
+  text-align:center;box-shadow:var(--shadow);border:1px solid var(--border);}
+.word-card .pos{font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-bottom:6px;}
+.word-card .jp{font-size:32px;font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:4px;}
+.word-card .reading{font-size:15px;color:var(--text-dim);margin-bottom:4px;}
+.word-card .hint-text{font-size:14px;color:var(--accent-dark);font-weight:600;margin-top:6px;}
+
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt{background:var(--option-bg);border:2px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px 16px;font-size:15px;color:var(--text);cursor:pointer;text-align:center;
+  transition:transform .15s,border-color .2s,background .2s;position:relative;}
+.opt:active{transform:scale(.97);}
+.opt.correct{border-color:var(--accent);background:var(--correct);color:var(--correct-text);}
+.opt.wrong{border-color:var(--wrong-text);background:var(--wrong);color:var(--wrong-text);}
+.opt:disabled{pointer-events:none;}
+
+.feedback{text-align:center;font-size:14px;min-height:24px;font-weight:600;}
+
+.sentence-card{background:var(--sentence-bg);border:1px solid var(--sentence-border);
+  border-radius:var(--radius);padding:18px 16px;animation:slideUp .35s ease;display:none;}
+.sentence-card.show{display:block;}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.sentence-card .jp-sen{font-size:18px;color:var(--text);margin-bottom:6px;font-weight:500;}
+.sentence-card .jp-sen-read{font-size:13px;color:var(--text-dim);margin-bottom:4px;}
+.sentence-card .zh-sen{font-size:14px;color:var(--text-dim);}
+.sentence-card .play-btn{margin-top:10px;background:var(--accent);color:#fff;border:none;
+  border-radius:20px;padding:8px 20px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.sentence-card .play-btn:active{opacity:.8;}
+
+.next-wrap{text-align:center;display:none;}
+.next-wrap.show{display:block;}
+.btn-next{background:var(--accent);color:#fff;border:none;border-radius:24px;
+  padding:12px 40px;font-size:15px;cursor:pointer;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+.btn-next:active{transform:scale(.96);}
+
+.progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-bar .fill{height:100%;background:var(--accent);transition:width .4s;border-radius:2px;}
+
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:center;justify-content:center;}
+.modal-mask.show{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);padding:24px 20px;width:90%;max-width:360px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.15);}
+.modal h3{font-size:18px;margin-bottom:8px;color:var(--text);}
+.modal p{font-size:13px;color:var(--text-dim);margin-bottom:6px;}
+.modal .btn{display:inline-block;margin-top:12px;background:var(--accent);color:#fff;border:none;border-radius:20px;padding:10px 28px;font-size:14px;cursor:pointer;}
+@media(min-width:500px){.main{padding:32px 0 32px;}}
+</style>
+</head>
+<body class="day">
+
+<div class="topbar">
+  <div class="greeting"><b id="greetText">こんにちは</b><br><span id="timeLabel"></span></div>
+  <div class="stats">
+    <span><span class="val" id="statStreak">0</span>连续打卡(天)</span>
+    <span><span class="val" id="statLearned">0</span>已学会(词)</span>
+    <span><span class="val" id="statRate">--</span>今日正确率</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+  <div class="type-badge"><span id="typeBadge"></span></div>
+  <div class="word-card" id="wordCard">
+    <div class="pos" id="wordPos"></div>
+    <div class="jp" id="wordJp"></div>
+    <div class="reading" id="wordReading"></div>
+    <div class="hint-text" id="hintText" style="display:none"></div>
+  </div>
+  <div class="feedback" id="feedback"></div>
+  <div class="options" id="options"></div>
+  <div class="sentence-card" id="sentenceCard">
+    <div class="jp-sen" id="senJp"></div>
+    <div class="jp-sen-read" id="senRead"></div>
+    <div class="zh-sen" id="senZh"></div>
+    <button class="play-btn" id="btnPlay">🔊 朗读例句</button>
+  </div>
+  <div class="next-wrap" id="nextWrap">
+    <button class="btn-next" id="btnNext">下一题 →</button>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal"><h3>おはよう ☀️</h3><p id="modalMsg"></p><button class="btn" id="modalBtn">开始学习</button></div>
+</div>
+
+<script>
+// ═══════════ N2 真题高频词库（200词） ═══════════
+const WORDS = [
+  {jp:"案外",read:"あんがい",zh:"出乎意料",pos:"副词",sen:"案外、この仕事は簡単だった。",senRead:"あんがい、このしごとはかんたんだった。",senZh:"出乎意料，这工作还挺简单。"},
+  {jp:"改札",read:"かいさつ",zh:"检票口",pos:"名词",sen:"改札口で待っています。",senRead:"かいさつぐちでまっています。",senZh:"我在检票口等你。"},
+  {jp:"我慢",read:"がまん",zh:"忍耐",pos:"名・自サ",sen:"もう我慢できない。",senRead:"もうがまんできない。",senZh:"我再也忍不了了。"},
+  {jp:"気配",read:"けはい",zh:"迹象、动静",pos:"名词",sen:"人の気配がしない。",senRead:"ひとのけはいがしない。",senZh:"感觉不到人的气息。"},
+  {jp:"根気",read:"こんき",zh:"毅力、耐心",pos:"名词",sen:"根気よく続けることが大切だ。",senRead:"こんきよくつづけることがたいせつだ。",senZh:"耐心坚持很重要。"},
+  {jp:"作法",read:"さほう",zh:"礼仪、规矩",pos:"名词",sen:"日本の作法を学びたい。",senRead:"にほんのさほうをまなびたい。",senZh:"想学习日本的礼仪。"},
+  {jp:"実に",read:"じつに",zh:"实在、非常",pos:"副词",sen:"実に素晴らしい景色だ。",senRead:"じつにすばらしいけしきだ。",senZh:"实在是绝美的景色。"},
+  {jp:"素直",read:"すなお",zh:"坦率、老实",pos:"形动",sen:"素直に謝ったほうがいい。",senRead:"すなおにあやまったほうがいい。",senZh:"老实道歉比较好。"},
+  {jp:"手間",read:"てま",zh:"工夫、劳力",pos:"名词",sen:"手間がかかる料理だ。",senRead:"てまがかかるりょうりだ。",senZh:"这是一道费工夫的菜。"},
+  {jp:"取り柄",read:"とりえ",zh:"长处、优点",pos:"名词",sen:"彼の取り柄は正直なことだ。",senRead:"かれのとりえはしょうじきなことだ。",senZh:"他的长处是诚实。"},
+  {jp:"人込み",read:"ひとごみ",zh:"人群",pos:"名词",sen:"人込みの中を歩くのは疲れる。",senRead:"ひとごみのなかをあるくのはつかれる。",senZh:"在人群中走很累。"},
+  {jp:"間隔",read:"かんかく",zh:"间隔",pos:"名词",sen:"一定の間隔をあけて並んでください。",senRead:"いっていのかんかくをあけてならんでください。",senZh:"请保持一定间隔排队。"},
+  {jp:"活躍",read:"かつやく",zh:"活跃",pos:"名・自サ",sen:"若手選手の活躍が目立つ。",senRead:"わかてせんしゅのかつやくがめだつ。",senZh:"年轻选手的活跃引人注目。"},
+  {jp:"合流",read:"ごうりゅう",zh:"汇合",pos:"名・自サ",sen:"駅前で合流しましょう。",senRead:"えきまえでごうりゅうしましょう。",senZh:"在车站前汇合吧。"},
+  {jp:"承知",read:"しょうち",zh:"知道、同意",pos:"名・他サ",sen:"承知しました、すぐ対応します。",senRead:"しょうちしました、すぐたいおうします。",senZh:"明白了，马上处理。"},
+  {jp:"辛抱",read:"しんぼう",zh:"忍耐、忍受",pos:"名・自サ",sen:"もう少し辛抱してください。",senRead:"もうすこししんぼうしてください。",senZh:"请再忍耐一下。"},
+  {jp:"世間",read:"せけん",zh:"社会、世人",pos:"名词",sen:"世間の評判を気にする。",senRead:"せけんのひょうばんをきにする。",senZh:"在意世人的评价。"},
+  {jp:"体裁",read:"ていさい",zh:"外表、体面",pos:"名词",sen:"体裁を気にしすぎだ。",senRead:"ていさいをきにしすぎだ。",senZh:"太在意外表了。"},
+  {jp:"到底",read:"とうてい",zh:"无论如何也",pos:"副词",sen:"到底間に合わないだろう。",senRead:"とうていまにあわないだろう。",senZh:"无论如何也来不及了吧。"},
+  {jp:"半端",read:"はんぱ",zh:"半吊子、不完整",pos:"名・形动",sen:"半端な気持ちでは成功できない。",senRead:"はんぱなきもちではせいこうできない。",senZh:"半吊子的心态无法成功。"},
+  {jp:"物騒",read:"ぶっそう",zh:"不安定、危险",pos:"形动",sen:"物騒な世の中になったものだ。",senRead:"ぶっそうなよのなかになったものだ。",senZh:"世道变得不太平了啊。"},
+  {jp:"無論",read:"むろん",zh:"当然、不用说",pos:"副词",sen:"無論、私も参加します。",senRead:"むろん、わたしもさんかします。",senZh:"当然，我也参加。"},
+  {jp:"落ち着く",read:"おちつく",zh:"沉着、安定",pos:"自五",sen:"落ち着いて話しましょう。",senRead:"おちついてはなしましょう。",senZh:"冷静下来谈吧。"},
+  {jp:"効率",read:"こうりつ",zh:"效率",pos:"名词",sen:"効率のいい勉強法を探している。",senRead:"こうりつのいいべんきょうほうをさがしている。",senZh:"在找高效的学习方法。"},
+  {jp:"解消",read:"かいしょう",zh:"解除、消除",pos:"名・他サ",sen:"ストレスを解消する方法。",senRead:"すとれすをかいしょうするほうほう。",senZh:"消除压力的方法。"},
+  {jp:"拡大",read:"かくだい",zh:"扩大",pos:"名・他サ",sen:"事業を拡大する計画だ。",senRead:"じぎょうをかくだいするけいかくだ。",senZh:"是扩大事业的计划。"},
+  {jp:"恐縮",read:"きょうしゅく",zh:"惶恐、过意不去",pos:"名・形动",sen:"恐縮ですが、お願いがあります。",senRead:"きょうしゅくですが、おねがいがあります。",senZh:"实在不好意思，有个请求。"},
+  {jp:"見事",read:"みごと",zh:"精彩、漂亮",pos:"形动",sen:"見事な桜が満開だ。",senRead:"みごとなさくらがまんかいだ。",senZh:"美丽的樱花盛开了。"},
+  {jp:"真剣",read:"しんけん",zh:"认真",pos:"名・形动",sen:"真剣に考えてください。",senRead:"しんけんにかんがえてください。",senZh:"请认真考虑。"},
+  {jp:"率直",read:"そっちょく",zh:"直率",pos:"形动",sen:"率直な意見を聞かせてください。",senRead:"そっちょくないけんをきかせてください。",senZh:"请让我听听你坦率的意见。"},
+  {jp:"多忙",read:"たぼう",zh:"繁忙",pos:"名・形动",sen:"多忙な毎日を送っている。",senRead:"たぼうなまいにちをおくっている。",senZh:"过着忙碌的每一天。"},
+  {jp:"退屈",read:"たいくつ",zh:"无聊",pos:"名・形动",sen:"退屈な授業だった。",senRead:"たいくつなじゅぎょうだった。",senZh:"真是无聊的课。"},
+  {jp:"当然",read:"とうぜん",zh:"当然",pos:"副・形动",sen:"努力すれば当然結果が出る。",senRead:"どりょくすればとうぜんけっかがでる。",senZh:"努力的话当然会有结果。"},
+  {jp:"発揮",read:"はっき",zh:"发挥",pos:"名・他サ",sen:"実力を発揮できなかった。",senRead:"じつりょくをはっきできなかった。",senZh:"没能发挥出实力。"},
+  {jp:"不意",read:"ふい",zh:"突然、意外",pos:"名・形动",sen:"不意の来客に驚いた。",senRead:"ふいのらいきゃくにおどろいた。",senZh:"被突然的访客吓了一跳。"},
+  {jp:"多彩",read:"たさい",zh:"丰富多彩",pos:"名・形动",sen:"多彩なプログラムが用意されている。",senRead:"たさいなぷろぐらむがよういされている。",senZh:"准备了丰富多彩的节目。"},
+  {jp:"取り組む",read:"とりくむ",zh:"致力于",pos:"自五",sen:"環境問題に取り組んでいる。",senRead:"かんきょうもんだいにとりくんでいる。",senZh:"正致力于环境问题。"},
+  {jp:"見送る",read:"みおくる",zh:"目送、暂缓",pos:"他五",sen:"駅まで見送りに行く。",senRead:"えきまでみおくりにいく。",senZh:"去车站送行。"},
+  {jp:"一段",read:"いちだん",zh:"更加、一层",pos:"副词",sen:"一段と美しくなった。",senRead:"いちだんとうつくしくなった。",senZh:"变得更美了。"},
+  {jp:"打合せ",read:"うちあわせ",zh:"商量、碰头",pos:"名・自サ",sen:"明日の打合せは10時からです。",senRead:"あしたのうちあわせはじゅうじからです。",senZh:"明天的碰头会10点开始。"},
+  {jp:"収入",read:"しゅうにゅう",zh:"收入",pos:"名词",sen:"安定した収入が欲しい。",senRead:"あんていしたしゅうにゅうがほしい。",senZh:"想要稳定的收入。"},
+  {jp:"挑戦",read:"ちょうせん",zh:"挑战",pos:"名・自サ",sen:"新しいことに挑戦しよう。",senRead:"あたらしいことにちょうせんしよう。",senZh:"向新事物挑战吧。"},
+  {jp:"派手",read:"はで",zh:"华丽、花哨",pos:"形动",sen:"派手な服を着ている。",senRead:"はでなふくをきている。",senZh:"穿着花哨的衣服。"},
+  {jp:"控える",read:"ひかえる",zh:"节制、控制",pos:"他一",sen:"塩分を控えてください。",senRead:"えんぶんをひかえてください。",senZh:"请控制盐分摄入。"},
+  {jp:"見本",read:"みほん",zh:"样本、范例",pos:"名词",sen:"見本を見せてください。",senRead:"みほんをみせてください。",senZh:"请给我看看样品。"},
+  {jp:"積極的",read:"せっきょくてき",zh:"积极的",pos:"形动",sen:"積極的に発言しよう。",senRead:"せっきょくてきにはつげんしよう。",senZh:"积极发言吧。"},
+  {jp:"手配",read:"てはい",zh:"安排、部署",pos:"名・他サ",sen:"旅館の手配は済んだ。",senRead:"りょかんのてはいはすんだ。",senZh:"旅馆安排好了。"},
+  {jp:"迫る",read:"せまる",zh:"迫近、逼近",pos:"自五",sen:"締め切りが迫っている。",senRead:"しめきりがせまっている。",senZh:"截止日期快到了。"},
+  {jp:"鑑賞",read:"かんしょう",zh:"鉴赏、欣赏",pos:"名・他サ",sen:"映画鑑賞が趣味だ。",senRead:"えいがかんしょうがしゅみだ。",senZh:"我的爱好是欣赏电影。"},
+  {jp:"吸収",read:"きゅうしゅう",zh:"吸收",pos:"名・他サ",sen:"知識を吸収するのが楽しい。",senRead:"ちしきをきゅうしゅうするのがたのしい。",senZh:"吸收知识很快乐。"},
+  {jp:"偶然",read:"ぐうぜん",zh:"偶然",pos:"副・名",sen:"偶然、街で彼に会った。",senRead:"ぐうぜん、まちでかれにあった。",senZh:"偶然在街上碰到了他。"},
+  {jp:"結論",read:"けつろん",zh:"结论",pos:"名词",sen:"結論を急がないでください。",senRead:"けつろんをいそがないでください。",senZh:"请不要急于下结论。"},
+  {jp:"向上",read:"こうじょう",zh:"提高、进步",pos:"名・自サ",sen:"日本語力の向上を目指す。",senRead:"にほんごりょくのこうじょうをめざす。",senZh:"以提升日语能力为目标。"},
+  {jp:"超える",read:"こえる",zh:"超过、超越",pos:"自一",sen:"限界を超える努力が必要だ。",senRead:"げんかいをこえるどりょくがひつようだ。",senZh:"需要超越极限的努力。"},
+  {jp:"瞬間",read:"しゅんかん",zh:"瞬间",pos:"名词",sen:"その瞬間、すべてが変わった。",senRead:"そのしゅんかん、すべてがかわった。",senZh:"那一瞬间，一切改变了。"},
+  {jp:"素人",read:"しろうと",zh:"外行、业余",pos:"名词",sen:"素人でも楽しめるスポーツだ。",senRead:"しろうとでもたのしめるすぽーつだ。",senZh:"是外行也能享受的运动。"},
+  {jp:"頼り",read:"たより",zh:"依靠",pos:"名词",sen:"彼は頼りになる人だ。",senRead:"かれはたよりになるひとだ。",senZh:"他是个可靠的人。"},
+  {jp:"罪",read:"つみ",zh:"罪、过错",pos:"名词",sen:"罪のない笑顔に癒される。",senRead:"つみのないえがおにいやされる。",senZh:"被无邪的笑容治愈了。"},
+  {jp:"手軽",read:"てがる",zh:"简便",pos:"形动",sen:"手軽にできる料理を教えて。",senRead:"てがるにできるりょうりをおしえて。",senZh:"教我做简单的菜。"},
+  {jp:"人柄",read:"ひとがら",zh:"人品",pos:"名词",sen:"彼の人柄に惹かれた。",senRead:"かれのひとがらにひかれた。",senZh:"被他的人品吸引了。"},
+  {jp:"見込み",read:"みこみ",zh:"希望、预计",pos:"名词",sen:"成功の見込みは十分にある。",senRead:"せいこうのみこみはじゅうぶんにある。",senZh:"成功的可能性很大。"},
+  {jp:"訳",read:"わけ",zh:"理由、原因",pos:"名词",sen:"どういう訳か、今日は眠い。",senRead:"どういうわけか、きょうはねむい。",senZh:"不知为何今天很困。"},
+  {jp:"割合",read:"わりあい",zh:"比例、比较地",pos:"名・副",sen:"若者の割合が増えている。",senRead:"わかもののわりあいがふえている。",senZh:"年轻人的比例在增加。"},
+  {jp:"慌てる",read:"あわてる",zh:"慌张",pos:"自一",sen:"慌てるとミスが増える。",senRead:"あわてるとみすがふえる。",senZh:"一慌张错误就多。"},
+  {jp:"意欲",read:"いよく",zh:"热情、干劲",pos:"名词",sen:"学習意欲が高まっている。",senRead:"がくしゅういよくがたかまっている。",senZh:"学习热情高涨。"},
+  {jp:"応対",read:"おうたい",zh:"应对、接待",pos:"名・自サ",sen:"電話の応対が上手だ。",senRead:"でんわのおうたいがじょうずだ。",senZh:"电话应对很拿手。"},
+  {jp:"克服",read:"こくふく",zh:"克服",pos:"名・他サ",sen:"弱点を克服したい。",senRead:"じゃくてんをこくふくしたい。",senZh:"想克服弱点。"},
+  {jp:"自慢",read:"じまん",zh:"自夸、自豪",pos:"名・他サ",sen:"自分の料理を自慢する。",senRead:"じぶんのりょうりをじまんする。",senZh:"夸耀自己的厨艺。"},
+  {jp:"接続",read:"せつぞく",zh:"连接",pos:"名・自他サ",sen:"インターネットに接続できない。",senRead:"いんたーねっとにせつぞくできない。",senZh:"连接不上网络。"},
+  {jp:"手続き",read:"てつづき",zh:"手续",pos:"名词",sen:"入国の手続きを済ませる。",senRead:"にゅうこくのてつづきをすませる。",senZh:"办完入境手续。"},
+  {jp:"主婦",read:"しゅふ",zh:"主妇",pos:"名词",sen:"近所の主婦たちと仲がいい。",senRead:"きんじょのしゅふたちとなかがいい。",senZh:"和附近的主妇们关系好。"},
+  {jp:"物価",read:"ぶっか",zh:"物价",pos:"名词",sen:"物価が上がり続けている。",senRead:"ぶっかがあがりつづけている。",senZh:"物价持续上涨。"},
+  {jp:"比較的",read:"ひかくてき",zh:"比较地",pos:"副词",sen:"この問題は比較的簡単だ。",senRead:"このもんだいはひかくてきかんたんだ。",senZh:"这个问题比较简单。"},
+  {jp:"平凡",read:"へいぼん",zh:"平凡",pos:"名・形动",sen:"平凡な毎日こそ幸せだ。",senRead:"へいぼんなまいにちこそしあわせだ。",senZh:"平凡的每一天才是幸福。"},
+  {jp:"妥協",read:"だきょう",zh:"妥协",pos:"名・自サ",sen:"お互いに妥協することが必要だ。",senRead:"おたがいにだきょうすることがひつようだ。",senZh:"互相妥协是必要的。"},
+  {jp:"更新",read:"こうしん",zh:"更新",pos:"名・他サ",sen:"記録を更新した。",senRead:"きろくをこうしんした。",senZh:"刷新了纪录。"},
+  {jp:"所在",read:"しょざい",zh:"所在、下落",pos:"名词",sen:"彼の所在がわからない。",senRead:"かれのしょざいがわからない。",senZh:"不知道他在哪里。"},
+  {jp:"手頃",read:"てごろ",zh:"适合、适中",pos:"形动",sen:"手頃な値段のホテルを探す。",senRead:"てごろなねだんのほてるをさがす。",senZh:"找价格合适的酒店。"},
+  {jp:"役割",read:"やくわり",zh:"角色、作用",pos:"名词",sen:"それぞれの役割を果たす。",senRead:"それぞれのやくわりをはたす。",senZh:"各自履行各自的职责。"},
+  {jp:"余裕",read:"よゆう",zh:"富余、从容",pos:"名词",sen:"時間に余裕を持って行動しよう。",senRead:"じかんによゆうをもってこうどうしよう。",senZh:"留出时间余地来行动吧。"},
+  // ═══ 以下新增 120 词 ═══
+  {jp:"調節",read:"ちょうせつ",zh:"调节",pos:"名・他サ",sen:"エアコンの温度を調節する。",senRead:"えあこんのおんどをちょうせつする。",senZh:"调节空调温度。"},
+  {jp:"処理",read:"しょり",zh:"处理",pos:"名・他サ",sen:"大量のデータを処理する。",senRead:"たいりょうのでーたをしょりする。",senZh:"处理大量数据。"},
+  {jp:"設置",read:"せっち",zh:"设置、安装",pos:"名・他サ",sen:"新しい機械を設置した。",senRead:"あたらしいきかいをせっちした。",senZh:"安装了新机器。"},
+  {jp:"対策",read:"たいさく",zh:"对策",pos:"名词",sen:"地震対策を強化する。",senRead:"じしんたいさくをきょうかする。",senZh:"加强地震对策。"},
+  {jp:"操作",read:"そうさ",zh:"操作",pos:"名・他サ",sen:"この機械は操作が簡単だ。",senRead:"このきかいはそうさがかんたんだ。",senZh:"这台机器操作简单。"},
+  {jp:"削減",read:"さくげん",zh:"削减",pos:"名・他サ",sen:"経費を削減しなければならない。",senRead:"けいひをさくげんしなければならない。",senZh:"必须削减经费。"},
+  {jp:"深刻",read:"しんこく",zh:"深刻、严重",pos:"形动",sen:"深刻な問題に直面している。",senRead:"しんこくなもんだいにちょくめんしている。",senZh:"正面临严重的问题。"},
+  {jp:"範囲",read:"はんい",zh:"范围",pos:"名词",sen:"調査の範囲を広げる。",senRead:"ちょうさのはんいをひろげる。",senZh:"扩大调查范围。"},
+  {jp:"判断",read:"はんだん",zh:"判断",pos:"名・他サ",sen:"冷静に判断してください。",senRead:"れいせいにはんだんしてください。",senZh:"请冷静判断。"},
+  {jp:"提出",read:"ていしゅつ",zh:"提交",pos:"名・他サ",sen:"レポートを提出するのを忘れた。",senRead:"れぽーとをていしゅつするのをわすれた。",senZh:"忘了提交报告。"},
+  {jp:"急速",read:"きゅうそく",zh:"急速",pos:"名・形动",sen:"技術が急速に進歩している。",senRead:"ぎじゅつがきゅうそくにしんぽしている。",senZh:"技术正在急速进步。"},
+  {jp:"停止",read:"ていし",zh:"停止",pos:"名・自他サ",sen:"運行が停止された。",senRead:"うんこうがていしされた。",senZh:"运行被停止了。"},
+  {jp:"備える",read:"そなえる",zh:"准备、防备",pos:"他一",sen:"地震に備えて水を買っておく。",senRead:"じしんにそなえてみずをかっておく。",senZh:"为防地震提前买好水。"},
+  {jp:"報道",read:"ほうどう",zh:"报道",pos:"名・他サ",sen:"事件が大きく報道された。",senRead:"じけんがおおきくほうどうされた。",senZh:"事件被广泛报道。"},
+  {jp:"記録",read:"きろく",zh:"记录",pos:"名・他サ",sen:"毎日の食事を記録している。",senRead:"まいにちのしょくじをきろくしている。",senZh:"在记录每天的饮食。"},
+  {jp:"調査",read:"ちょうさ",zh:"调查",pos:"名・他サ",sen:"原因を調査する必要がある。",senRead:"げんいんをちょうさするひつようがある。",senZh:"有必要调查原因。"},
+  {jp:"訓練",read:"くんれん",zh:"训练",pos:"名・他サ",sen:"毎日筋力訓練をしている。",senRead:"まいにちきんりょくくんれんをしている。",senZh:"每天做力量训练。"},
+  {jp:"促進",read:"そくしん",zh:"促进",pos:"名・他サ",sen:"経済成長を促進する政策。",senRead:"けいざいせいちょうをそくしんするせいさく。",senZh:"促进经济增长的政策。"},
+  {jp:"実感",read:"じっかん",zh:"实际感受",pos:"名・他サ",sen:"上達を実感できるようになった。",senRead:"じょうたつをじっかんできるようになった。",senZh:"能实际感受到进步了。"},
+  {jp:"安定",read:"あんてい",zh:"安定、稳定",pos:"名・自サ",sen:"気持ちが安定してきた。",senRead:"きもちがあんていしてきた。",senZh:"情绪稳定下来了。"},
+  {jp:"反映",read:"はんえい",zh:"反映",pos:"名・他サ",sen:"意見が政策に反映された。",senRead:"いけんがせいさくにはんえいされた。",senZh:"意见被反映到了政策中。"},
+  {jp:"意識",read:"いしき",zh:"意识",pos:"名・他サ",sen:"健康を意識した食生活。",senRead:"けんこうをいしきしたしょくせいかつ。",senZh:"注重健康的饮食生活。"},
+  {jp:"改善",read:"かいぜん",zh:"改善",pos:"名・他サ",sen:"労働環境を改善する。",senRead:"ろうどうかんきょうをかいぜんする。",senZh:"改善劳动环境。"},
+  {jp:"延期",read:"えんき",zh:"延期",pos:"名・他サ",sen:"イベントが延期になった。",senRead:"いべんとがえんきになった。",senZh:"活动延期了。"},
+  {jp:"過剰",read:"かじょう",zh:"过剩",pos:"名・形动",sen:"過剰な期待は禁物だ。",senRead:"かじょうなきたいはきんもつだ。",senZh:"过度的期待是大忌。"},
+  {jp:"貴重",read:"きちょう",zh:"贵重、宝贵",pos:"形动",sen:"貴重な時間を無駄にしたくない。",senRead:"きちょうなじかんをむだにしたくない。",senZh:"不想浪费宝贵的时间。"},
+  {jp:"寄付",read:"きふ",zh:"捐赠",pos:"名・他サ",sen:"被災地に寄付をする。",senRead:"ひさいちにきふをする。",senZh:"向灾区捐款。"},
+  {jp:"苦情",read:"くじょう",zh:"投诉、抱怨",pos:"名词",sen:"お客様から苦情が来た。",senRead:"おきゃくさまからくじょうがきた。",senZh:"客人投诉了。"},
+  {jp:"軽減",read:"けいげん",zh:"减轻",pos:"名・他サ",sen:"負担を軽減する方法。",senRead:"ふたんをけいげんするほうほう。",senZh:"减轻负担的方法。"},
+  {jp:"契約",read:"けいやく",zh:"合同、契约",pos:"名・他サ",sen:"契約書にサインしてください。",senRead:"けいやくしょにさいんしてください。",senZh:"请在合同上签字。"},
+  {jp:"検討",read:"けんとう",zh:"研讨、讨论",pos:"名・他サ",sen:"提案を検討してみます。",senRead:"ていあんをけんとうしてみます。",senZh:"我会研讨一下提案。"},
+  {jp:"交換",read:"こうかん",zh:"交换",pos:"名・他サ",sen:"名刺を交換しましょう。",senRead:"めいしをこうかんしましょう。",senZh:"交换名片吧。"},
+  {jp:"購入",read:"こうにゅう",zh:"购买",pos:"名・他サ",sen:"ネットで購入した。",senRead:"ねっとでこうにゅうした。",senZh:"在网上购买了。"},
+  {jp:"困難",read:"こんなん",zh:"困难",pos:"名・形动",sen:"困難な状況を乗り越える。",senRead:"こんなんなじょうきょうをのりこえる。",senZh:"克服困难的状况。"},
+  {jp:"指示",read:"しじ",zh:"指示",pos:"名・他サ",sen:"上司の指示に従ってください。",senRead:"じょうしのしじにしたがってください。",senZh:"请遵从上司的指示。"},
+  {jp:"実施",read:"じっし",zh:"实施",pos:"名・他サ",sen:"新しい制度を実施する。",senRead:"あたらしいせいどをじっしする。",senZh:"实施新制度。"},
+  {jp:"支給",read:"しきゅう",zh:"支付、发放",pos:"名・他サ",sen:"給料が支給される日。",senRead:"きゅうりょうがしきゅうされるひ。",senZh:"发工资的日子。"},
+  {jp:"修正",read:"しゅうせい",zh:"修正、修改",pos:"名・他サ",sen:"誤字を修正してください。",senRead:"ごじをしゅうせいしてください。",senZh:"请修正错字。"},
+  {jp:"手順",read:"てじゅん",zh:"步骤、程序",pos:"名词",sen:"手順を確認してください。",senRead:"てじゅんをかくにんしてください。",senZh:"请确认步骤。"},
+  {jp:"削除",read:"さくじょ",zh:"删除",pos:"名・他サ",sen:"不要なファイルを削除する。",senRead:"ふようなふぁいるをさくじょする。",senZh:"删除不需要的文件。"},
+  {jp:"達成",read:"たっせい",zh:"达成",pos:"名・他サ",sen:"目標を達成できた。",senRead:"もくひょうをたっせいできた。",senZh:"达成了目标。"},
+  {jp:"転職",read:"てんしょく",zh:"换工作",pos:"名・自サ",sen:"転職を考えている。",senRead:"てんしょくをかんがえている。",senZh:"在考虑换工作。"},
+  {jp:"納得",read:"なっとく",zh:"理解、接受",pos:"名・自サ",sen:"彼の説明に納得できなかった。",senRead:"かれのせつめいになっとくできなかった。",senZh:"无法接受他的解释。"},
+  {jp:"面接",read:"めんせつ",zh:"面试",pos:"名・自サ",sen:"明日は面接がある。",senRead:"あしたはめんせつがある。",senZh:"明天有面试。"},
+  {jp:"承認",read:"しょうにん",zh:"批准、认可",pos:"名・他サ",sen:"申請が承認された。",senRead:"しんせいがしょうにんされた。",senZh:"申请被批准了。"},
+  {jp:"確認",read:"かくにん",zh:"确认",pos:"名・他サ",sen:"もう一度確認してください。",senRead:"もういちどかくにんしてください。",senZh:"请再确认一次。"},
+  {jp:"依頼",read:"いらい",zh:"委托、请求",pos:"名・他サ",sen:"翻訳を依頼された。",senRead:"ほんやくをいらいされた。",senZh:"被委托翻译。"},
+  {jp:"経営",read:"けいえい",zh:"经营",pos:"名・他サ",sen:"会社を経営している。",senRead:"かいしゃをけいえいしている。",senZh:"在经营公司。"},
+  {jp:"設計",read:"せっけい",zh:"设计",pos:"名・他サ",sen:"この建物は有名な建築家が設計した。",senRead:"このたてものはゆうめいなけんちくかがせっけいした。",senZh:"这个建筑是著名建筑师设计的。"},
+  {jp:"連絡",read:"れんらく",zh:"联系",pos:"名・他サ",sen:"後で連絡してください。",senRead:"あとでれんらくしてください。",senZh:"请稍后联系。"},
+  {jp:"進歩",read:"しんぽ",zh:"进步",pos:"名・自サ",sen:"科学技術の進歩はめざましい。",senRead:"かがくぎじゅつのしんぽはめざましい。",senZh:"科学技术的进步令人瞩目。"},
+  {jp:"傾向",read:"けいこう",zh:"倾向、趋势",pos:"名词",sen:"最近の消費傾向を分析する。",senRead:"さいきんのしょうひけいこうをぶんせきする。",senZh:"分析最近的消费趋势。"},
+  {jp:"普及",read:"ふきゅう",zh:"普及",pos:"名・自サ",sen:"スマホが急速に普及した。",senRead:"すまほがきゅうそくにふきゅうした。",senZh:"智能手机迅速普及了。"},
+  {jp:"防止",read:"ぼうし",zh:"防止",pos:"名・他サ",sen:"事故を防止する対策。",senRead:"じこをぼうしするたいさく。",senZh:"防止事故的对策。"},
+  {jp:"支持",read:"しじ",zh:"支持",pos:"名・他サ",sen:"多くの人がその意見を支持した。",senRead:"おおくのひとがそのいけんをしじした。",senZh:"很多人支持那个意见。"},
+  {jp:"被害",read:"ひがい",zh:"受害、损失",pos:"名词",sen:"台風の被害が大きかった。",senRead:"たいふうのひがいがおおきかった。",senZh:"台风的损失很大。"},
+  {jp:"回復",read:"かいふく",zh:"恢复",pos:"名・自他サ",sen:"体調が回復してきた。",senRead:"たいちょうがかいふくしてきた。",senZh:"身体状况恢复了。"},
+  {jp:"合意",read:"ごうい",zh:"达成协议",pos:"名・自サ",sen:"両社が合意に達した。",senRead:"りょうしゃがごういにたっした。",senZh:"两家公司达成了协议。"},
+  {jp:"譲る",read:"ゆずる",zh:"让给、让步",pos:"他五",sen:"席をお年寄りに譲る。",senRead:"せきをおとしよりにゆずる。",senZh:"把座位让给老人。"},
+  {jp:"争う",read:"あらそう",zh:"争夺、竞争",pos:"他五",sen:"優勝を争うチーム。",senRead:"ゆうしょうをあらそうちーむ。",senZh:"争夺冠军的队伍。"},
+  {jp:"補助",read:"ほじょ",zh:"辅助",pos:"名・他サ",sen:"政府の補助金を受ける。",senRead:"せいふのほじょきんをうける。",senZh:"领取政府补助金。"},
+  {jp:"催促",read:"さいそく",zh:"催促",pos:"名・他サ",sen:"返事を催促するメールを送った。",senRead:"へんじをさいそくするめーるをおくった。",senZh:"发了催促回复的邮件。"},
+  {jp:"承る",read:"うけたまわる",zh:"恭听、接受",pos:"他五",sen:"ご意見を承りたい。",senRead:"ごいけんをうけたまわりたい。",senZh:"想聆听您的意见。"},
+  {jp:"お詫び",read:"おわび",zh:"道歉",pos:"名词",sen:"お詫びの手紙を書いた。",senRead:"おわびのてがみをかいた。",senZh:"写了道歉信。"},
+  {jp:"真似",read:"まね",zh:"模仿",pos:"名・他サ",sen:"人の真似ばかりしないで。",senRead:"ひとのまねばかりしないで。",senZh:"别老是模仿别人。"},
+  {jp:"延長",read:"えんちょう",zh:"延长",pos:"名・他サ",sen:"会議が30分延長された。",senRead:"かいぎがさんじゅっぷんえんちょうされた。",senZh:"会议延长了30分钟。"},
+  {jp:"省略",read:"しょうりゃく",zh:"省略",pos:"名・他サ",sen:"詳しい説明は省略します。",senRead:"くわしいせつめいはしょうりゃくします。",senZh:"省略详细说明。"},
+  {jp:"迷惑",read:"めいわく",zh:"麻烦、困扰",pos:"名・形动",sen:"迷惑をかけてすみません。",senRead:"めいわくをかけてすみません。",senZh:"给您添麻烦了，抱歉。"},
+  {jp:"鳴る",read:"なる",zh:"响、鸣",pos:"自五",sen:"電話が鳴っている。",senRead:"でんわがなっている。",senZh:"电话在响。"},
+  {jp:"基づく",read:"もとづく",zh:"基于、根据",pos:"自五",sen:"事実に基づいて判断する。",senRead:"じじつにもとづいてはんだんする。",senZh:"基于事实来判断。"},
+  {jp:"通じる",read:"つうじる",zh:"通晓、通往",pos:"自一",sen:"日本語が通じなかった。",senRead:"にほんごがつうじなかった。",senZh:"日语不通。"},
+  {jp:"含む",read:"ふくむ",zh:"包含",pos:"他五",sen:"この料金は税金を含んでいる。",senRead:"このりょうきんはぜいきんをふくんでいる。",senZh:"这个费用包含税。"},
+  {jp:"把握",read:"はあく",zh:"把握、掌握",pos:"名・他サ",sen:"状況を把握してください。",senRead:"じょうきょうをはあくしてください。",senZh:"请掌握情况。"},
+  {jp:"転勤",read:"てんきん",zh:"调动工作地点",pos:"名・自サ",sen:"大阪に転勤になった。",senRead:"おおさかにてんきんになった。",senZh:"被调到大阪工作了。"},
+  {jp:"募集",read:"ぼしゅう",zh:"招募",pos:"名・他サ",sen:"アルバイトを募集している。",senRead:"あるばいとをぼしゅうしている。",senZh:"正在招募兼职。"},
+  {jp:"渋滞",read:"じゅうたい",zh:"堵车",pos:"名・自サ",sen:"高速道路が渋滞している。",senRead:"こうそくどうろがじゅうたいしている。",senZh:"高速公路在堵车。"},
+  {jp:"変更",read:"へんこう",zh:"变更",pos:"名・他サ",sen:"予定を変更しなければならない。",senRead:"よていをへんこうしなければならない。",senZh:"必须变更计划。"},
+  {jp:"誘う",read:"さそう",zh:"邀请",pos:"他五",sen:"友達を食事に誘った。",senRead:"ともだちをしょくじにさそった。",senZh:"约了朋友吃饭。"},
+  {jp:"補う",read:"おぎなう",zh:"补充、弥补",pos:"他五",sen:"足りない分を補う。",senRead:"たりないぶんをおぎなう。",senZh:"弥补不足的部分。"},
+  {jp:"広がる",read:"ひろがる",zh:"扩展、蔓延",pos:"自五",sen:"噂がすぐに広がった。",senRead:"うわさがすぐにひろがった。",senZh:"谣言很快就传开了。"},
+  {jp:"崩れる",read:"くずれる",zh:"崩塌、走样",pos:"自一",sen:"大雨で崖が崩れた。",senRead:"おおあめでがけがくずれた。",senZh:"大雨导致悬崖崩塌。"},
+  {jp:"悔やむ",read:"くやむ",zh:"懊悔、后悔",pos:"他五",sen:"今更悔やんでも仕方ない。",senRead:"いまさらくやんでもしかたない。",senZh:"事到如今后悔也没用。"},
+  {jp:"傷つく",read:"きずつく",zh:"受伤",pos:"自五",sen:"言葉で人が傷つくこともある。",senRead:"ことばでひとがきずつくこともある。",senZh:"言语有时会伤人。"},
+  {jp:"枯れる",read:"かれる",zh:"枯萎、枯竭",pos:"自一",sen:"水不足で花が枯れてしまった。",senRead:"みずぶそくではながかれてしまった。",senZh:"缺水导致花枯萎了。"},
+  {jp:"定める",read:"さだめる",zh:"规定、决定",pos:"他一",sen:"法律で定められた規則。",senRead:"ほうりつでさだめられたきそく。",senZh:"法律规定的规则。"},
+  {jp:"手分け",read:"てわけ",zh:"分工",pos:"名・自サ",sen:"手分けして探しましょう。",senRead:"てわけしてさがしましょう。",senZh:"分工来找吧。"},
+  {jp:"導く",read:"みちびく",zh:"引导、导致",pos:"他五",sen:"チームを勝利に導いた。",senRead:"ちーむをしょうりにみちびいた。",senZh:"带领队伍走向了胜利。"},
+  {jp:"勧める",read:"すすめる",zh:"劝告、建议",pos:"他一",sen:"医者に運動を勧められた。",senRead:"いしゃにうんどうをすすめられた。",senZh:"医生建议我运动。"},
+  {jp:"縛る",read:"しばる",zh:"束缚、捆绑",pos:"他五",sen:"規則に縛られすぎている。",senRead:"きそくにしばられすぎている。",senZh:"被规则束缚得太紧了。"},
+  {jp:"費やす",read:"ついやす",zh:"花费、耗费",pos:"他五",sen:"多くの時間を費やした。",senRead:"おおくのじかんをついやした。",senZh:"花费了大量时间。"},
+  {jp:"調整",read:"ちょうせい",zh:"调整",pos:"名・他サ",sen:"スケジュールを調整する。",senRead:"すけじゅーるをちょうせいする。",senZh:"调整日程。"},
+  {jp:"休暇",read:"きゅうか",zh:"休假",pos:"名词",sen:"有給休暇を取る予定だ。",senRead:"ゆうきゅうきゅうかをとるよていだ。",senZh:"计划休带薪假。"},
+  {jp:"指定",read:"してい",zh:"指定",pos:"名・他サ",sen:"指定された席に座ってください。",senRead:"していされたせきにすわってください。",senZh:"请坐在指定的座位上。"},
+  {jp:"差別",read:"さべつ",zh:"歧视、区别",pos:"名・他サ",sen:"人を差別してはいけない。",senRead:"ひとをさべつしてはいけない。",senZh:"不能歧视他人。"},
+  {jp:"途絶える",read:"とだえる",zh:"中断、断绝",pos:"自一",sen:"連絡が途絶えてしまった。",senRead:"れんらくがとだえてしまった。",senZh:"联系中断了。"},
+  {jp:"解雇",read:"かいこ",zh:"解雇",pos:"名・他サ",sen:"彼は会社を解雇された。",senRead:"かれはかいしゃをかいこされた。",senZh:"他被公司解雇了。"},
+  {jp:"突如",read:"とつじょ",zh:"突然（书面语）",pos:"副词",sen:"突如として嵐が来た。",senRead:"とつじょとしてあらしがきた。",senZh:"突然暴风雨来了。"},
+  {jp:"騒動",read:"そうどう",zh:"骚动、乱子",pos:"名词",sen:"ちょっとした騒動になった。",senRead:"ちょっとしたそうどうになった。",senZh:"闹出了一点小骚动。"},
+  {jp:"親善",read:"しんぜん",zh:"友好",pos:"名词",sen:"両国の親善を深める。",senRead:"りょうこくのしんぜんをふかめる。",senZh:"加深两国的友好。"},
+  {jp:"余計",read:"よけい",zh:"多余、更加",pos:"形动・副",sen:"余計なお世話だ。",senRead:"よけいなおせわだ。",senZh:"多管闲事。"},
+  {jp:"大筋",read:"おおすじ",zh:"大概、梗概",pos:"名词",sen:"話の大筋は理解できた。",senRead:"はなしのおおすじはりかいできた。",senZh:"理解了事情的梗概。"},
+  {jp:"隙間",read:"すきま",zh:"缝隙、空闲",pos:"名词",sen:"隙間から風が入ってくる。",senRead:"すきまからかぜがはいってくる。",senZh:"风从缝隙吹进来。"},
+  {jp:"連想",read:"れんそう",zh:"联想",pos:"名・他サ",sen:"花見というと桜を連想する。",senRead:"はなみというとさくらをれんそうする。",senZh:"说到赏花就联想到樱花。"},
+  {jp:"見直す",read:"みなおす",zh:"重新审视",pos:"他五",sen:"計画を見直す必要がある。",senRead:"けいかくをみなおすひつようがある。",senZh:"有必要重新审视计划。"},
+  {jp:"浮気",read:"うわき",zh:"出轨、见异思迁",pos:"名・形动",sen:"浮気が原因で別れた。",senRead:"うわきがげんいんでわかれた。",senZh:"因为出轨分手了。"},
+  {jp:"示唆",read:"しさ",zh:"暗示、启发",pos:"名・他サ",sen:"データが重要な傾向を示唆している。",senRead:"でーたがじゅうようなけいこうをしさしている。",senZh:"数据暗示了重要的趋势。"},
+  {jp:"説く",read:"とく",zh:"解说、劝说",pos:"他五",sen:"先生が道理を説いた。",senRead:"せんせいがどうりをといた。",senZh:"老师讲解了道理。"},
+  {jp:"辿る",read:"たどる",zh:"追寻、沿路前进",pos:"他五",sen:"記憶を辿って思い出した。",senRead:"きおくをたどっておもいだした。",senZh:"循着记忆想起来了。"},
+  {jp:"覆す",read:"くつがえす",zh:"推翻、颠覆",pos:"他五",sen:"常識を覆す発見だった。",senRead:"じょうしきをくつがえすはっけんだった。",senZh:"是颠覆常识的发现。"},
+  {jp:"担う",read:"になう",zh:"承担、担负",pos:"他五",sen:"次世代を担う人材を育てる。",senRead:"じせだいをになうじんざいをそだてる。",senZh:"培养担负下一世代的人才。"},
+  {jp:"図る",read:"はかる",zh:"谋求、策划",pos:"他五",sen:"問題の解決を図る。",senRead:"もんだいのかいけつをはかる。",senZh:"谋求问题的解决。"},
+  {jp:"阻む",read:"はばむ",zh:"阻挡、阻止",pos:"他五",sen:"行く手を阻む障害。",senRead:"ゆくてをはばむしょうがい。",senZh:"阻挡去路的障碍。"},
+  {jp:"放る",read:"ほうる",zh:"扔、放弃",pos:"他五",sen:"仕事を放って遊びに行った。",senRead:"しごとをほうってあそびにいった。",senZh:"扔下工作去玩了。"},
+  {jp:"努める",read:"つとめる",zh:"努力、尽力",pos:"自一",sen:"問題解決に努めている。",senRead:"もんだいかいけつにつとめている。",senZh:"正努力解决问题。"},
+  {jp:"唱える",read:"となえる",zh:"提倡、主张",pos:"他一",sen:"新しい理論を唱えた。",senRead:"あたらしいりろんをとなえた。",senZh:"提出了新理论。"},
+  {jp:"注ぐ",read:"そそぐ",zh:"注入、倾注",pos:"自他五",sen:"川が海に注ぐ。",senRead:"かわがうみにそそぐ。",senZh:"河流注入大海。"},
+  {jp:"施す",read:"ほどこす",zh:"施加、施行",pos:"他五",sen:"壁に塗装を施す。",senRead:"かべにとそうをほどこす。",senZh:"在墙上施以涂装。"},
+  {jp:"逃す",read:"のがす",zh:"错过、放过",pos:"他五",sen:"チャンスを逃してしまった。",senRead:"ちゃんすをのがしてしまった。",senZh:"错过了机会。"},
+  {jp:"紛らわしい",read:"まぎらわしい",zh:"容易混淆的",pos:"形",sen:"紛らわしい名前だね。",senRead:"まぎらわしいなまえだね。",senZh:"真是容易混淆的名字啊。"},
+];
+
+const QUESTION_TYPES = [
+  {id:'meaning',badge:'📖 选中文意思',desc:'以下哪个是这个词的中文意思？'},
+  {id:'reading',badge:'🔊 选假名读音',desc:'以下哪个是这个词的正确读音？'},
+  {id:'kanji',badge:'✍ 选日语单词',desc:'以下哪个日语词对应这个中文意思？'}
+];
+
+let state = {
+  queue:[],pos:0,correct:0,total:0,todayCorrect:0,todayTotal:0,
+  learned:new Set(),streak:0,lastDate:'',answered:false,
+  roundSize:10,questionType:0
+};
+
+const SK = 'n2vocab_v2';
+
+function loadState(){
+  try{
+    const r=localStorage.getItem(SK);
+    if(r){const s=JSON.parse(r);state.learned=new Set(s.learned||[]);state.streak=s.streak||0;state.lastDate=s.lastDate||'';state.todayCorrect=s.todayCorrect||0;state.todayTotal=s.todayTotal||0;}
+  }catch(e){}
+}
+function saveState(){
+  localStorage.setItem(SK,JSON.stringify({learned:[...state.learned],streak:state.streak,lastDate:state.lastDate,todayCorrect:state.todayCorrect,todayTotal:state.todayTotal}));
+}
+function checkStreak(){
+  const t=new Date().toDateString();
+  if(state.lastDate===t)return;
+  const y=new Date(Date.now()-86400000).toDateString();
+  state.streak=(state.lastDate===y)?state.streak+1:1;
+  state.lastDate=t;state.todayCorrect=0;state.todayTotal=0;saveState();
+}
+function updateTheme(){
+  const h=new Date().getHours();let g,l;
+  document.body.classList.remove('morning','day','evening','night');
+  if(h>=5&&h<10){document.body.classList.add('morning');g='おはよう';l='清晨好';}
+  else if(h>=10&&h<17){document.body.classList.add('day');g='こんにちは';l='下午好';}
+  else if(h>=17&&h<22){document.body.classList.add('evening');g='こんばんは';l='傍晚好';}
+  else{document.body.classList.add('night');g='おやすみ';l='夜深了';}
+  document.getElementById('greetText').textContent=g;
+  document.getElementById('timeLabel').textContent=l+' · 注意护眼';
+}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function newRound(){
+  const un=[],ln=[];
+  for(let i=0;i<WORDS.length;i++){(state.learned.has(i)?ln:un).push(i);}
+  let p=un.length>=state.roundSize?shuffle(un).slice(0,state.roundSize):shuffle([...un,...shuffle(ln).slice(0,state.roundSize-un.length)]);
+  state.queue=p;state.pos=0;state.correct=0;state.total=0;state.answered=false;
+}
+
+function renderQuestion(){
+  if(state.pos>=state.queue.length){showRoundSummary();return;}
+  state.answered=false;
+  state.questionType = Math.floor(Math.random()*3);
+  const wi=state.queue[state.pos],w=WORDS[wi];
+  const qt=QUESTION_TYPES[state.questionType];
+
+  document.getElementById('typeBadge').textContent = qt.badge;
+  document.getElementById('wordPos').textContent = w.pos;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('sentenceCard').classList.remove('show');
+  document.getElementById('nextWrap').classList.remove('show');
+  const hint=document.getElementById('hintText');
+  hint.style.display='none';
+
+  const correctIdx=wi;
+  const wrongPool=[];for(let i=0;i<WORDS.length;i++){if(i!==correctIdx)wrongPool.push(i);}
+  const wrongIdxs=shuffle(wrongPool).slice(0,3);
+  const optIndices=shuffle([correctIdx,...wrongIdxs]);
+
+  // 根据题型展示不同内容
+  if(state.questionType===0){
+    // 选中文意思：显示日语词+读音，选项为中文
+    document.getElementById('wordJp').textContent=w.jp;
+    document.getElementById('wordReading').textContent=w.read;
+    hint.style.display='none';
+  } else if(state.questionType===1){
+    // 选读音：显示日语词+中文意思，选项为假名
+    document.getElementById('wordJp').textContent=w.jp;
+    document.getElementById('wordReading').textContent='';
+    hint.style.display='block';hint.textContent='中文：'+w.zh;
+  } else {
+    // 选日语词：显示中文意思，选项为日语词
+    document.getElementById('wordJp').textContent=w.zh;
+    document.getElementById('wordReading').textContent='';
+    hint.style.display='block';hint.textContent='请选择对应的日语单词';
+  }
+
+  const optsContainer=document.getElementById('options');
+  optsContainer.innerHTML='';
+  optIndices.forEach(oi=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    if(state.questionType===0){
+      btn.textContent=WORDS[oi].zh;
+    } else if(state.questionType===1){
+      btn.textContent=WORDS[oi].read;
+    } else {
+      btn.textContent=WORDS[oi].jp;
+    }
+    btn.addEventListener('click',()=>handleAnswer(oi===correctIdx,btn,correctIdx));
+    optsContainer.appendChild(btn);
+  });
+  updateProgress();
+  document.getElementById('wordCard').scrollIntoView({behavior:'smooth'});
+}
+
+function handleAnswer(isCorrect,clickedBtn,correctWordIdx){
+  if(state.answered)return;
+  state.answered=true;state.total++;state.todayTotal++;
+  const w=WORDS[correctWordIdx];
+  const allOpts=document.querySelectorAll('.opt');
+
+  if(isCorrect){
+    state.correct++;state.todayCorrect++;state.learned.add(correctWordIdx);
+    clickedBtn.classList.add('correct');
+    document.getElementById('feedback').textContent='✅ 正解！';
+    document.getElementById('feedback').style.color='var(--correct-text)';
+    showSentence(correctWordIdx);
+    document.getElementById('nextWrap').classList.add('show');
+  } else {
+    clickedBtn.classList.add('wrong');
+    state.learned.delete(correctWordIdx);
+    document.getElementById('feedback').textContent='❌ 正确答案：'+(state.questionType===0?w.zh:state.questionType===1?w.read:w.jp)+'  —  '+w.zh;
+    document.getElementById('feedback').style.color='var(--wrong-text)';
+    allOpts.forEach(o=>{const txt=o.textContent;const ans=state.questionType===0?w.zh:state.questionType===1?w.read:w.jp;if(txt===ans)o.classList.add('correct');});
+    showSentence(correctWordIdx);
+    setTimeout(()=>{if(state.pos<state.queue.length)nextQuestion();},2200);
+  }
+  allOpts.forEach(o=>o.disabled=true);
+  saveState();updateStats();
+}
+
+function showSentence(wi){
+  const w=WORDS[wi];
+  document.getElementById('senJp').textContent=w.sen;
+  document.getElementById('senRead').textContent=w.senRead;
+  document.getElementById('senZh').textContent=w.senZh;
+  document.getElementById('sentenceCard').classList.add('show');
+  speakSentence(w.sen);
+}
+function nextQuestion(){state.pos++;state.pos>=state.queue.length?showRoundSummary():renderQuestion();}
+
+function speakSentence(t){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=0.85;u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+function showRoundSummary(){
+  document.getElementById('typeBadge').textContent='';
+  document.getElementById('wordPos').textContent='';
+  document.getElementById('wordJp').textContent=state.correct+' / '+state.total;
+  document.getElementById('wordReading').textContent=state.total>0?'正确率 '+Math.round(state.correct/state.total*100)+'%':'';
+  document.getElementById('feedback').textContent=state.correct===state.total?'🎉 全对！素晴らしい！':'継続は力なり。继续加油！';
+  document.getElementById('feedback').style.color='var(--accent)';
+  document.getElementById('options').innerHTML='';
+  document.getElementById('sentenceCard').classList.remove('show');
+  document.getElementById('hintText').style.display='none';
+  const nw=document.getElementById('nextWrap');nw.classList.add('show');
+  const btn=document.getElementById('btnNext');btn.textContent='开始新一轮 →';
+  btn.onclick=()=>{newRound();renderQuestion();};
+  updateProgress();updateStats();
+}
+
+function updateProgress(){const t=state.queue.length||10;document.getElementById('progressFill').style.width=Math.round(state.pos/t*100)+'%';}
+function updateStats(){
+  document.getElementById('statStreak').textContent=state.streak;
+  document.getElementById('statLearned').textContent=state.learned.size;
+  document.getElementById('statRate').textContent=state.todayTotal>0?Math.round(state.todayCorrect/state.todayTotal*100)+'%':'--';
+}
+
+function showWelcome(){
+  const m=document.getElementById('modalMsg');
+  if(state.streak>1){m.innerHTML='已连续打卡 <b>'+state.streak+'</b> 天<br>已掌握 <b>'+state.learned.size+'</b> / '+WORDS.length+' 词';}
+  else{m.textContent='200个N2真题高频词，三题型随机穿插，开始吧！';}
+  document.getElementById('modalMask').classList.add('show');
+}
+
+document.getElementById('btnNext').addEventListener('click',nextQuestion);
+document.getElementById('modalBtn').addEventListener('click',()=>document.getElementById('modalMask').classList.remove('show'));
+document.getElementById('btnPlay').addEventListener('click',()=>{
+  const wi=state.queue[state.pos];if(wi!==undefined)speakSentence(WORDS[wi].sen);
+});
+function init(){loadState();checkStreak();updateTheme();updateStats();newRound();renderQuestion();showWelcome();setInterval(updateTheme,600000);}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
